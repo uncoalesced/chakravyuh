@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fraud Shield · Chakravyuh</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+  /* uncoalesced Mosaic System tokens (E:\uncoalescedDZN\MOSAIC_SYSTEM.md) + Chakravyuh product ramp */
+  :root { --bg:#262626; --surface:#333333; --border:#4B4B4B; --ink:#FDFFFC; --muted:#9A9B99;
+          --palm:#748E54; --sandy:#F19143; --melon:#EF2D56;
+          --parch:#E5CBA6; --sand:#C7A47E; --maroon:#730C0C; --rust:#9B4F42; --deep:#4D0404;
+          --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+          --sans:'IBM Plex Sans',system-ui,'Noto Sans Devanagari','Noto Sans Kannada',sans-serif; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 var(--sans) }
+  main { max-width:720px; margin:0 auto; padding:24px 16px 48px }
+  .hero { background:var(--parch); border-radius:10px; padding:20px; display:flex; justify-content:center }
+  .hero img { width:min(100%,300px); display:block }
+  .eyebrow { font:400 12px/1 var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted) }
+  h1, h2, h3 { font-family:var(--mono); font-weight:600; letter-spacing:-.01em; margin:0 }
+  h1 { font-size:26px } h3 { font-size:15px; margin-top:18px }
+  .title { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; flex-wrap:wrap; margin:20px 0 4px }
+  .pill { display:inline-block; font:400 12px/1 var(--mono); color:var(--parch); border:1px solid var(--border); border-radius:99px; padding:7px 12px; margin:6px 6px 0 0; background:transparent }
+  button.pill { cursor:pointer } button.pill:hover { border-color:var(--sand) }
+  .panel { background:var(--surface); border:1px solid var(--border); border-left:2px solid var(--sand); border-radius:10px; padding:16px; margin:16px 0 }
+  select, textarea, input[type=file] { font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:10px }
+  select { font-family:var(--mono); font-size:14px }
+  textarea { width:100%; min-height:130px; resize:vertical; margin-top:10px }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px }
+  button.go, button.sec { font:600 14px var(--mono); border-radius:4px; padding:12px 18px; cursor:pointer }
+  button.go { background:var(--sandy); color:var(--bg); border:0; width:100%; margin-top:14px }
+  button.sec { background:transparent; color:var(--ink); border:1px solid var(--border) }
+  button:disabled { opacity:.6 }
+  .muted { color:var(--muted); font-size:14px }
+  #verdict { font:700 28px var(--mono); letter-spacing:-.01em }
+  .SAFE { color:var(--palm) } .SUSPICIOUS { color:var(--sandy) } .SCAM { color:var(--melon) }
+  ul { margin:6px 0 0; padding-left:20px } li { margin:4px 0 }
+  .intel { font:400 14px var(--mono); word-break:break-all }
+  .tag { font:400 11px var(--mono); text-transform:uppercase; letter-spacing:.08em; border:1px solid var(--border); border-radius:4px; padding:1px 6px; margin-right:8px; color:var(--muted) }
+  .hidden { display:none }
+  details { margin-top:12px } summary { cursor:pointer; font:600 14px var(--mono); color:var(--parch) }
+  input[type=text] { width:100%; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:8px; margin-top:6px }
+  label { display:block; margin-top:10px } label span { font:400 12px var(--mono); text-transform:uppercase; letter-spacing:.08em; color:var(--muted) }
+  .hit { border-left:2px solid var(--melon); padding:4px 10px; margin:6px 0; background:var(--bg); border-radius:4px; font-size:14px }
+  .hit.ref { border-left-color:var(--sandy) }
+  .step { font:400 13px var(--mono); padding:3px 0; color:var(--muted) } .step b { color:var(--ink); font-weight:600 }
+  .step.model b { color:var(--sandy) } .step.override b { color:var(--melon) } .step.error b { color:var(--melon) }
+  .bubble { padding:8px 12px; border-radius:10px; margin:6px 0; max-width:88%; font-size:15px }
+  .bubble.them { background:var(--bg); border:1px solid var(--border) } .bubble.me { background:var(--maroon); margin-left:auto }
+  pre.alert { white-space:pre-wrap; background:var(--bg); border:1px solid var(--border); border-radius:4px; padding:10px; font:400 13px var(--mono) }
+  select:focus, textarea:focus, button:focus-visible { outline:2px solid var(--sandy); outline-offset:1px }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero"><img src="/mark.svg" alt="Chakravyuh mark"></div>
+  <div class="title">
+    <div><div class="eyebrow">Chakravyuh · Fraud Shield</div><h1>Fraud Shield</h1></div>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option>
+    </select>
+  </div>
+  <p class="muted" id="sub"></p>
+  <div><span class="pill">scam triage</span><span class="pill">local-first extraction</span><span class="pill">Gemini</span><span class="pill">Python</span></div>
+
+  <div class="eyebrow" id="status"></div>
+
+  <div class="panel">
+    <details id="profBox">
+      <summary>Who are we protecting? (profile: used to judge every check)</summary>
+      <label><span>Name</span><input type="text" id="pName" placeholder="Raghunath"></label>
+      <label><span>Banks they really use (comma separated)</span><input type="text" id="pBanks" placeholder="SBI, HDFC"></label>
+      <label><span>Utilities they pay (electricity, gas, water, broadband)</span><input type="text" id="pUtil" placeholder="electricity, gas"></label>
+      <label><span>Saved contacts, one per line: name, relation, number</span><textarea id="pContacts" style="min-height:70px" placeholder="Rahul, son, +919876543210"></textarea></label>
+      <label><span>Trusted helper: name, number</span><input type="text" id="pHelper" placeholder="Rahul, +919876543210"></label>
+      <label><span>Family safe-word hint (never the word itself)</span><input type="text" id="pHint" placeholder="our first pet's name"></label>
+      <div class="row"><button class="sec" id="saveProf">Save profile</button><button class="sec" id="wipe">Forget everything</button><span class="muted" id="profMsg"></span></div>
+    </details>
+  </div>
+
+  <div class="panel">
+    <div class="eyebrow">What are you checking</div>
+    <div class="row"><select id="module" aria-label="What are you checking?"></select></div>
+    <textarea id="text" placeholder="Paste the message, call transcript, UPI ID or describe the call…"></textarea>
+    <div class="row">
+      <input type="file" id="file" accept="image/*,audio/*,application/pdf">
+      <span class="muted">screenshot, voice note or call recording</span>
+    </div>
+    <div id="samples"></div>
+    <button class="go" id="go"></button>
+  </div>
+
+  <div id="out" class="panel hidden">
+    <div class="eyebrow">Result</div>
+    <div id="verdict"></div>
+    <div class="muted" id="meta"></div>
+    <p id="why"></p>
+    <div id="memBox" class="hidden"><h3>Seen before (local memory)</h3><div id="mem"></div></div>
+    <h3 id="hFlags"></h3><ul id="flags"></ul>
+    <h3 id="hDo"></h3><ul id="do"></ul>
+    <h3 id="hDont"></h3><ul id="dont"></ul>
+    <h3 id="hIntel"></h3><div id="intel" class="intel"></div>
+    <div id="alertBox" class="hidden"><h3>Draft alert for your helper (you send it)</h3><pre class="alert" id="alertTxt"></pre></div>
+    <details><summary>How the agent got here (trace)</summary><div id="trace"></div></details>
+    <div class="row"><button class="sec" id="copy"></button></div>
+    <p class="muted" id="src"></p>
+  </div>
+
+  <div class="panel" id="stallBox">
+    <div class="eyebrow">Stall it for me</div>
+    <p class="muted">Paste what the scammer sends. A confused-elderly persona replies and keeps them talking while their payee details are captured. Nothing real is shared.</p>
+    <div id="chat"></div>
+    <div class="row"><input type="text" id="stallIn" placeholder="Scammer says…" style="flex:1"><button class="sec" id="stallGo">Reply</button></div>
+    <div class="muted" id="stallIntel"></div>
+  </div>
+  <p class="muted">Risk signals, not a legal finding. Nothing is reported automatically. Emergency: helpline 1930.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const T = {  // UI strings only; the verdict text itself comes back from the API in the chosen language
+  en: {sub:"Paste or upload anything suspicious. Get a clear answer and what to do next.", go:"Check now", flags:"Risk signals", do:"Do this now", dont:"Do not", intel:"Captured details (format-checked only)", copy:"Copy report for 1930 / Chakshu", SAFE:"LOOKS OK", SUSPICIOUS:"SUSPICIOUS", SCAM:"LIKELY SCAM"},
+  hi: {sub:"कुछ भी संदिग्ध हो तो यहाँ पेस्ट या अपलोड करें। साफ़ जवाब और आगे क्या करना है, मिलेगा।", go:"जाँचें", flags:"खतरे के संकेत", do:"अभी यह करें", dont:"यह न करें", intel:"मिली जानकारी (सिर्फ़ फ़ॉर्मेट जाँच)", copy:"1930 / चक्षु के लिए रिपोर्ट कॉपी करें", SAFE:"ठीक लगता है", SUSPICIOUS:"संदिग्ध", SCAM:"संभावित धोखाधड़ी"},
+  kn: {sub:"ಅನುಮಾನಾಸ್ಪದ ಏನನ್ನಾದರೂ ಇಲ್ಲಿ ಪೇಸ್ಟ್ ಅಥವಾ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ. ಸ್ಪಷ್ಟ ಉತ್ತರ ಮತ್ತು ಮುಂದೇನು ಮಾಡಬೇಕು ಎಂದು ಪಡೆಯಿರಿ.", go:"ಪರಿಶೀಲಿಸಿ", flags:"ಅಪಾಯದ ಸೂಚನೆಗಳು", do:"ಈಗ ಇದನ್ನು ಮಾಡಿ", dont:"ಇದನ್ನು ಮಾಡಬೇಡಿ", intel:"ಸಿಕ್ಕ ವಿವರಗಳು (ಫಾರ್ಮ್ಯಾಟ್ ಪರಿಶೀಲನೆ ಮಾತ್ರ)", copy:"1930 / ಚಕ್ಷು ಗಾಗಿ ವರದಿ ನಕಲಿಸಿ", SAFE:"ಸರಿಯಾಗಿ ಕಾಣುತ್ತದೆ", SUSPICIOUS:"ಅನುಮಾನಾಸ್ಪದ", SCAM:"ವಂಚನೆ ಸಾಧ್ಯತೆ"},
+};
+let last = null;
+
+function ui() {
+  const t = T[$("lang").value];
+  $("sub").textContent = t.sub; $("go").textContent = t.go; $("hFlags").textContent = t.flags;
+  $("hDo").textContent = t.do; $("hDont").textContent = t.dont; $("hIntel").textContent = t.intel; $("copy").textContent = t.copy;
+  if (last) render(last);
+}
+const fill = (id, items) => { $(id).innerHTML = ""; items.forEach(s => { const li = document.createElement("li"); li.textContent = s; $(id).appendChild(li); }); };
+
+function render(r) {
+  const t = T[$("lang").value];
+  $("out").classList.remove("hidden");
+  $("verdict").textContent = t[r.verdict]; $("verdict").className = r.verdict;
+  $("meta").textContent = [r.scam_type, "confidence: " + r.confidence, r.impersonating && ("posing as: " + r.impersonating)].filter(Boolean).join(" · ");
+  $("why").textContent = r.why;
+  fill("flags", r.red_flags); fill("do", r.what_to_do_now); fill("dont", r.what_not_to_do);
+  $("intel").innerHTML = r.intel.length ? "" : "—";
+  r.intel.forEach(i => { const d = document.createElement("div"); const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = i.kind + (i.valid ? "" : " ?"); d.append(tag, i.value); $("intel").appendChild(d); });
+  $("src").textContent = r.source === "offline" ? "Offline check (no AI model): memory, profile and format checks still ran" : "Reasoned by " + r.source + " with memory, profile and format checks";
+  const mem = $("mem"); mem.innerHTML = "";
+  r.memory.exact.forEach(e => addHit(mem, `${e.kind.toUpperCase()} ${e.value} seen ${e.times}× before: ${e.seen_in.join("; ")}`, false));
+  r.memory.similar.forEach(s => addHit(mem, `Similar to ${s.label} (${Math.round(s.sim * 100)}% match, judged ${s.verdict})`, s.reference));
+  (r.claim_flags || []).forEach(f => addHit(mem, f.text, f.level === "info"));
+  $("memBox").classList.toggle("hidden", !mem.children.length);
+  $("trace").innerHTML = "";
+  r.trace.forEach((s, i) => { const d = document.createElement("div"); d.className = "step " + s.kind; d.innerHTML = "<b></b> "; d.firstChild.textContent = `${i + 1}. ${s.kind === "tool" ? s.name + " (" + s.by + ")" : s.kind + " " + s.name}`; d.append("→ " + s.summary); $("trace").appendChild(d); });
+  $("alertBox").classList.toggle("hidden", !r.family_alert);
+  if (r.family_alert) $("alertTxt").textContent = (r.family_alert.to ? "To: " + r.family_alert.to + "\n" : "") + r.family_alert.message;
+  setStatus(r.memory_stats);
+  window.scrollTo({top: $("out").offsetTop - 8, behavior: "smooth"});
+}
+
+const addHit = (box, text, ref) => { const d = document.createElement("div"); d.className = "hit" + (ref ? " ref" : ""); d.textContent = text; box.appendChild(d); };
+let providers = [];
+const setStatus = m => { $("status").textContent = `model: ${providers.join(" → ")} · memory: ${m.checks} checks, ${m.reference_scripts} reference scripts, ${m.identifiers} identifiers`; };
+const csv = s => s.split(",").map(x => x.trim()).filter(Boolean);
+function fillProfile(p) {
+  $("pName").value = p.name || ""; $("pBanks").value = (p.banks || []).join(", "); $("pUtil").value = (p.utilities || []).join(", ");
+  $("pContacts").value = (p.contacts || []).map(c => [c.name, c.relation, c.number].join(", ")).join("\n");
+  $("pHelper").value = p.helper ? [p.helper.name, p.helper.number].join(", ") : ""; $("pHint").value = p.safeword_hint || "";
+}
+$("saveProf").onclick = async () => {
+  const [hn, ...hr] = csv($("pHelper").value);
+  const p = {name: $("pName").value, lang: $("lang").value, banks: csv($("pBanks").value), utilities: csv($("pUtil").value),
+    contacts: $("pContacts").value.split("\n").map(l => csv(l)).filter(a => a.length >= 3).map(a => ({name: a[0], relation: a[1], number: a[2]})),
+    helper: hn ? {name: hn, number: hr[0] || ""} : {}, safeword_hint: $("pHint").value};
+  await fetch("/profile", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(p)});
+  $("profMsg").textContent = "Saved. Every check now uses it.";
+};
+$("wipe").onclick = async () => { if (!confirm("Delete the profile and all remembered checks?")) return;
+  const r = await (await fetch("/memory", {method: "DELETE"})).json(); fillProfile({}); setStatus(r.memory); $("profMsg").textContent = "Memory cleared."; };
+let sid = "";
+$("stallGo").onclick = async () => {
+  const t = $("stallIn").value.trim(); if (!t) return;
+  const bub = (cls, txt) => { const d = document.createElement("div"); d.className = "bubble " + cls; d.textContent = txt; $("chat").appendChild(d); };
+  bub("them", t); $("stallIn").value = "";
+  const fd = new FormData(); fd.append("sid", sid); fd.append("text", t);
+  const r = await (await fetch("/stall", {method: "POST", body: fd})).json();
+  sid = r.sid; bub("me", r.reply);
+  $("stallIntel").textContent = r.intel.length ? "Captured so far: " + r.intel.map(i => `${i.kind}=${i.value}`).join(" · ") : "";
+  setStatus(r.memory);
+};
+$("stallIn").onkeydown = e => { if (e.key === "Enter") $("stallGo").click(); };
+
+async function boot() {
+  const m = await (await fetch("/modules")).json();
+  providers = m.providers; setStatus(m.memory); fillProfile(m.profile || {});
+  Object.entries(m.modules).forEach(([k, v]) => $("module").add(new Option(v, k)));
+  (await (await fetch("/samples")).json()).forEach(s => {
+    const b = document.createElement("button"); b.className = "pill"; b.textContent = "sample: " + s.id;
+    b.title = s.title; b.onclick = () => { $("text").value = s.text; }; $("samples").appendChild(b);
+  });
+}
+
+$("go").onclick = async () => {
+  const fd = new FormData();
+  fd.append("module", $("module").value); fd.append("lang", $("lang").value); fd.append("text", $("text").value);
+  if ($("file").files[0]) fd.append("file", $("file").files[0]);
+  $("go").disabled = true; const label = $("go").textContent; $("go").textContent = "…";
+  try {
+    const res = await fetch("/analyze", {method: "POST", body: fd});
+    if (!res.ok) throw new Error((await res.json()).detail || res.status);
+    last = await res.json(); render(last);
+  } catch (e) { alert("Could not analyse: " + e.message); }
+  $("go").disabled = false; $("go").textContent = label;
+};
+$("copy").onclick = () => last && navigator.clipboard.writeText(JSON.stringify(last.report, null, 2));
+$("lang").onchange = ui;
+boot(); ui();
+</script>
+</body>
+</html>
